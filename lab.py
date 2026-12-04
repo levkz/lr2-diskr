@@ -9,15 +9,15 @@ def read_dot_file(filename: str) -> list[tuple[int, int]]:
     :returns list[tuple[int, int]]: list of edges of the ghaph
     """
     with open(filename, "r", encoding="utf-8") as f:
-        vertices: list[tuple[int, int]] = []
+        edges: list[tuple[int, int]] = []
 
         for line in f:
             line = line.strip().removesuffix(";")
             start = int(line.split(" -> ")[0])
             end = int(line.split(" -> ")[1])
-            vertices.append((start, end))
+            edges.append((start, end))
 
-        return vertices
+        return edges
 
 
 def read_incidence_matrix(filename: str) -> list[list[int]]:
@@ -96,8 +96,10 @@ def iterative_adjacency_dict_dfs(graph: dict[int, list[int]], start: int) -> lis
             if vertex not in traversal:
                 traversal.append(vertex)
                 stack.append(vertex)
-                continue
-        stack.pop()
+                break
+        else:
+            stack.pop()
+    return traversal
 
 
 def iterative_adjacency_matrix_dfs(graph: list[list[int]], start: int) -> list[int]:
@@ -123,17 +125,27 @@ def iterative_adjacency_matrix_dfs(graph: list[list[int]], start: int) -> list[i
     return result
 
 
-# def recursive_adjacency_dict_dfs(graph: dict[int, list[int]], start: int) -> list[int]:
-#     """
-#     :param dict[int, list[int]] graph: the adjacency list of a given graph
-#     :param int start: start vertex of search
-#     :returns list[int]: the dfs traversal of the graph
-#     >>> recursive_adjacency_dict_dfs({0: [1, 2], 1: [0, 2], 2: [0, 1]}, 0)
-#     [0, 1, 2]
-#     >>> recursive_adjacency_dict_dfs({0: [1, 2], 1: [0, 2, 3], 2: [0, 1], 3: []}, 0)
-#     [0, 1, 2, 3]
-#     """
-#     pass
+def recursive_adjacency_dict_dfs(graph: dict[int, list[int]], start: int) -> list[int]:
+    """
+    :param dict[int, list[int]] graph: the adjacency list of a given graph
+    :param int start: start vertex of search
+    :returns list[int]: the dfs traversal of the graph
+    >>> recursive_adjacency_dict_dfs({0: [1, 2], 1: [0, 2], 2: [0, 1]}, 0)
+    [0, 1, 2]
+    >>> recursive_adjacency_dict_dfs({0: [1, 2], 1: [0, 2, 3], 2: [0, 1], 3: []}, 0)
+    [0, 1, 2, 3]
+    """
+
+    traversal = []
+
+    def _traverse(current: int):
+        traversal.append(current)
+        for vertex in graph[current]:
+            if vertex not in traversal:
+                _traverse(vertex)
+
+    _traverse(start)
+    return traversal
 
 
 def recursive_adjacency_matrix_dfs(graph: list[list[int]], start: int) -> list[int]:
@@ -158,17 +170,28 @@ def recursive_adjacency_matrix_dfs(graph: list[list[int]], start: int) -> list[i
     return result
 
 
-# def iterative_adjacency_dict_bfs(graph: dict[int, list[int]], start: int) -> list[int]:
-#     """
-#     :param dict[int, list[int]] graph: the adjacency list of a given graph
-#     :param int start: start vertex of search
-#     :returns list[int]: the bfs traversal of the graph
-#     >>> iterative_adjacency_dict_bfs({0: [1, 2], 1: [0, 2], 2: [0, 1]}, 0)
-#     [0, 1, 2]
-#     >>> iterative_adjacency_dict_bfs({0: [1, 2], 1: [0, 2, 3], 2: [0, 1], 3: []}, 0)
-#     [0, 1, 2, 3]
-#     """
-#     pass
+def iterative_adjacency_dict_bfs(graph: dict[int, list[int]], start: int) -> list[int]:
+    """
+    :param dict[int, list[int]] graph: the adjacency list of a given graph
+    :param int start: start vertex of search
+    :returns list[int]: the bfs traversal of the graph
+    >>> iterative_adjacency_dict_bfs({0: [1, 2], 1: [0, 2], 2: [0, 1]}, 0)
+    [0, 1, 2]
+    >>> iterative_adjacency_dict_bfs({0: [1, 2], 1: [0, 2, 3], 2: [0, 1], 3: []}, 0)
+    [0, 1, 2, 3]
+    """
+
+    queue = [start]
+    traversal = [start]
+
+    while len(queue) > 0:
+        f = queue.pop(0)
+        for vertix in graph[f]:
+            if vertix not in traversal:
+                queue.append(vertix)
+                traversal.append(vertix)
+
+    return traversal
 
 
 def iterative_adjacency_matrix_bfs(graph: list[list[int]], start: int) -> list[int]:
@@ -195,6 +218,7 @@ def iterative_adjacency_matrix_bfs(graph: list[list[int]], start: int) -> list[i
 
 
 def adjacency_matrix_eccentricity(graph, start):
+    """whatabouit"""
     result = {start: 0}
     queue = []
     queue.append(start)
@@ -222,16 +246,35 @@ def adjacency_matrix_radius(graph: list[list[int]]) -> int:
     return min(ex)
 
 
-# def adjacency_dict_radius(graph: dict[int, list[int]]) -> int:
-#     """
-#     :param dict[int, list[int]] graph: the adjacency list of a given graph
-#     :returns int: the radius of the graph
-#     >>> adjacency_dict_radius({0: [1, 2], 1: [0, 2], 2: [0, 1]})
-#     1
-#     >>> adjacency_dict_radius({0: [1, 2], 1: [0, 2, 3], 2: [0, 1], 3: [1]})
-#     1
-#     """
-#     pass
+def adjacency_dict_eccentricity(graph: dict[int, list[int]], start: int) -> int:
+    """whatabouit"""
+    queue = [start]
+    distance = {start: 0}
+    max_dist = 0
+
+    while len(queue) > 0:
+        max_dist = max(len(queue), max_dist)
+        for vertex in graph[queue[0]]:
+            if vertex not in distance:
+                distance[vertex] = distance[queue[0]] + 1
+                queue.append(vertex)
+                break
+        else:
+            queue.pop(0)
+    return max(distance.values())
+
+
+def adjacency_dict_radius(graph: dict[int, list[int]]) -> int:
+    """
+    :param dict[int, list[int]] graph: the adjacency list of a given graph
+    :returns int: the radius of the graph
+    >>> adjacency_dict_radius({0: [1, 2], 1: [0, 2], 2: [0, 1]})
+    1
+    >>> adjacency_dict_radius({0: [1, 2], 1: [0, 2, 3], 2: [0, 1], 3: [1]})
+    1
+    """
+
+    return min(adjacency_dict_eccentricity(graph, vertix) for vertix in graph.keys())
 
 
 if __name__ == "__main__":
