@@ -13,9 +13,10 @@ def read_dot_file(filename: str) -> list[tuple[int, int]]:
 
         for line in f:
             line = line.strip().removesuffix(";")
-            start = int(line.split(" -> ")[0])
-            end = int(line.split(" -> ")[1])
-            edges.append((start, end))
+            if " -> " not in line:
+                continue
+            start, end = line.split(" -> ", 1)
+            edges.append((int(start), int(end)))
 
         return edges
 
@@ -53,7 +54,7 @@ def read_adjacency_matrix(filename: str) -> list[list[int]]:
     edges = read_dot_file(filename)
     vertices = {vertex for edge in edges for vertex in edge}
 
-    matrix = [[0 * len(vertices)] for _ in vertices]
+    matrix = [[0] * len(vertices) for _ in vertices]
 
     for v1, v2 in edges:
         matrix[v1][v2] += 1
