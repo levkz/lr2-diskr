@@ -278,6 +278,94 @@ def adjacency_dict_radius(graph: dict[int, list[int]]) -> int:
     return min(adjacency_dict_eccentricity(graph, vertix) for vertix in graph.keys())
 
 
+def adjacency_dict_cycles(graph: dict[int, list[int]]) -> list[list[int]]:
+    """
+    >>> adjacency_dict_cycles({0: [1], 1: [2], 2: [0]})
+    [[0, 1, 2]]
+    >>> adjacency_dict_cycles({0: [1, 2], 1: [2], 2: [0]})
+    [[0, 1, 2], [0, 2]]
+    >>> adjacency_dict_cycles({0: [1, 2], 1: [0], 2: [0]})
+    [[0, 1], [0, 2]]
+    """
+    cycles = []
+
+    def _dfs(start: int, current: int, path: list[int]):
+        for vertex_2 in graph.get(current, []):
+            if vertex_2 == start:
+                cycles.append(path.copy())
+            elif vertex_2 > start and vertex_2 not in path:
+                path.append(vertex_2)
+                _dfs(start, vertex_2, path)
+                path.pop()
+
+    for start in sorted(graph.keys()):
+        _dfs(start, start, [start])
+
+    return cycles
+
+
+def adjacency_matrix_cycles(graph: list[list[int]]) -> list[list[int]]:
+    """
+    >>> adjacency_matrix_cycles([[0, 1, 0], [0, 0, 1], [1, 0, 0]])
+    [[0, 1, 2]]
+    >>> adjacency_matrix_cycles([[0, 1, 1], [0, 0, 1], [1, 0, 0]])
+    [[0, 1, 2], [0, 2]]
+    >>> adjacency_matrix_cycles([[0, 1, 1], [1, 0, 0], [1, 0, 0]])
+    [[0, 1], [0, 2]]
+    """
+    cycles = []
+
+    def _dfs(start: int, current: int, path: list[int]):
+        for vertex_2, value in enumerate(graph[current]):
+            if value == 1:
+                if vertex_2 == start:
+                    cycles.append(path.copy())
+                elif vertex_2 > start and vertex_2 not in path:
+                    path.append(vertex_2)
+                    _dfs(start, vertex_2, path)
+                    path.pop()
+
+    for start in range(len(graph)):
+        _dfs(start, start, [start])
+
+    return cycles
+
+
+def incidence_matrix_cycles(graph: list[list[int]]) -> list[list[int]]:
+    """
+    >>> incidence_matrix_cycles([[-1, 0, 1], [1, -1, 0], [0, 1, -1]])
+    [[0, 1, 2]]
+    >>> incidence_matrix_cycles([[-1, -1, 0, 1], [1, 0, -1, 0], [0, 1, 1, -1]])
+    [[0, 1, 2], [0, 2]]
+    >>> incidence_matrix_cycles([[-1, -1, 1, 1], [1, 0, -1, 0], [0, 1, 0, -1]])
+    [[0, 1], [0, 2]]
+    """
+    if not graph or not graph[0]:
+        return []
+
+    cycles = []
+    num_vertices = len(graph)
+    num_edges = len(graph[0])
+
+    def _dfs(start: int, current: int, path: list[int]):
+        for edge_idx in range(num_edges):
+            if graph[current][edge_idx] == -1:
+                for vertex_2 in range(num_vertices):
+                    if graph[vertex_2][edge_idx] == 1:
+                        if vertex_2 == start:
+                            cycles.append(path.copy())
+                        elif vertex_2 > start and vertex_2 not in path:
+                            path.append(vertex_2)
+                            _dfs(start, vertex_2, path)
+                            path.pop()
+                        break
+
+    for start in range(num_vertices):
+        _dfs(start, start, [start])
+
+    return cycles
+
+
 if __name__ == "__main__":
     import doctest
 
